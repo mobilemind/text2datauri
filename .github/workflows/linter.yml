@@ -45,3 +45,8 @@ jobs:
             -not -path './.git/*' \
             -print0 | xargs -0 -I{} node -e \
             "try{JSON.parse(require('fs').readFileSync('{}','utf8'))}catch(e){console.error('{}:',e.message);process.exit(1)}"
+
+      # CI Tests and Publish audit with --omit=dev, which skips every
+      # dependency here, so audit the full tree and fail on findings.
+      - name: "Security audit (including dev dependencies)"
+        run: npm audit --audit-level=moderate
