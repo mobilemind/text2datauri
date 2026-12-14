@@ -73,6 +73,7 @@ To ensure the integrity of published packages:
 
 Published releases are immutable, and version tags cannot be moved or deleted.
 To correct a bad release, publish a new patch version.
+See [RELEASING.md](RELEASING.md) for the release steps.
 
 ### Branch Protection Rules
 
