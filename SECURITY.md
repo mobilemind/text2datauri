@@ -70,6 +70,11 @@ To ensure the integrity of published packages:
   prepare) are disabled via `.npmrc` to prevent supply chain attacks from
   compromised dependencies
 
+### Releases
+
+Published releases are immutable, and version tags cannot be moved or deleted.
+To correct a bad release, publish a new patch version.
+
 ### Branch Protection Rules
 
 The `main` branch is protected with the following rules to prevent supply
