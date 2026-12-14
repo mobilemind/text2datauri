@@ -78,8 +78,7 @@ To correct a bad release, publish a new patch version.
 
 The `main` branch has these rules:
 
-- Changes go through a pull request. No approving review is required, because
-  the project has a single maintainer.
+- Changes go through a pull request with one approving review from a code owner.
 - Commits must have verified signatures.
 - These checks must pass on a branch that is up to date with `main`:
   - `Analyze (javascript)`: CodeQL security analysis
@@ -90,8 +89,8 @@ The `main` branch has these rules:
 Force pushes to `main` and deleting `main` are blocked for everyone, including
 administrators.
 
-Administrators can bypass the other rules below, including by pushing directly
-to `main`.
+The project has a single maintainer, so administrators can bypass the other
+rules, but only when merging a pull request, not by pushing directly to `main`.
 
 ### Repository Settings
 
