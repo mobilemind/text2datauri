@@ -117,14 +117,17 @@ jobs:
 
           # npm publish returns 202 (processing); registry propagation can take
           # several minutes, so retry rather than sleep a fixed time.
+          # .npmrc sets prefer-offline, which would reuse the first cached
+          # response on every try, so override it to ask the registry each time.
           i=0
-          until npm view "text2datauri@$PACKAGE_VERSION" version >/dev/null 2>&1; do
+          until [ -n "$(npm view "text2datauri@$PACKAGE_VERSION" version \
+              --prefer-offline=false --prefer-online 2>/dev/null)" ]; do
             i=$((i + 1))
-            if [ "$i" -ge 30 ]; then
-              echo "❌ text2datauri@$PACKAGE_VERSION not visible on npm after 30 tries"
+            if [ "$i" -ge 40 ]; then
+              echo "❌ text2datauri@$PACKAGE_VERSION not visible on npm after 40 tries"
               exit 1
             fi
-            echo "Not visible on npm yet (try $i/30); retrying in 15 seconds..."
+            echo "Not visible on npm yet (try $i/40); retrying in 15 seconds..."
             sleep 15
           done
 
@@ -136,10 +139,16 @@ jobs:
         run: |
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
           echo 'Checking for provenance attestation...'
-          sleep 10  # Give npm time to process attestation
 
-          # Try to fetch provenance info (npm 9.5.0+)
-          npm view "text2datauri@$PACKAGE_VERSION" --json | jq -r '.publishConfig.provenance // "No provenance data yet"' || true
-
-          echo 'ℹ️  Provenance attestation may take a few minutes to appear on npm'
-          echo "📋 Check later at: https://www.npmjs.com/package/text2datauri/v/$PACKAGE_VERSION"
+          TYPE="$(npm view "text2datauri@$PACKAGE_VERSION" \
+            dist.attestations.provenance.predicateType \
+            --prefer-offline=false --prefer-online)"
+          case "$TYPE" in
+            https://slsa.dev/provenance/*)
+              echo "✓ Provenance attestation found: $TYPE"
+              ;;
+            *)
+              echo "❌ No provenance attestation for text2datauri@$PACKAGE_VERSION"
+              exit 1
+              ;;
+          esac
