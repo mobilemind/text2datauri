@@ -16,8 +16,6 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
-    reviewers:
-      - "mobilemind"
 
   # GitHub Actions updates - monthly
   - package-ecosystem: "github-actions"
@@ -30,5 +28,3 @@ updates:
     labels:
       - "github-actions"
       - "dependencies"
-    reviewers:
-      - "mobilemind"
