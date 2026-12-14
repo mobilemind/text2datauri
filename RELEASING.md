@@ -16,7 +16,7 @@ In a pull request:
 
 ## Release
 
-After the pull request is merged, replace `X.Y.Z` with the version.
+After the pull request is squash merged, replace `X.Y.Z` with the version.
 
 1. Update `main` and confirm the version:
 
@@ -51,5 +51,10 @@ After the pull request is merged, replace `X.Y.Z` with the version.
 
    ```sh
    gh run list --workflow publish.yml --limit 1
-   npm view text2datauri version
+   npm view text2datauri version --prefer-offline=false --prefer-online
    ```
+
+   The two flags stop `npm view` from answering from its cache.
+
+If the workflow fails after `Publish to npm with provenance` passed, do not
+re-run it, because npm rejects a version that already exists. Check npm instead.
