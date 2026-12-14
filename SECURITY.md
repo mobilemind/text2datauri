@@ -55,9 +55,8 @@ To ensure the integrity of published packages:
   - Provenance attestation automatically generated via trusted publishing
   - Published packages can be verified with:
     `npm view text2datauri@<version> --json`
-- **Signed Commits:** All commits to the main branch must be GPG signed
-- **Code Review:** All changes require review and approval before merging (via
-  CODEOWNERS)
+- **Signed Commits:** Commits to the main branch must be signed
+- **Code Review:** Changes go through a pull request (see the branch rules)
 - **Zero Production Dependencies:** This package has zero production
   dependencies, eliminating dependency-based vulnerabilities
 - **Dependency Monitoring:** Dependabot enabled to monitor for any future
@@ -77,54 +76,29 @@ To correct a bad release, publish a new patch version.
 
 ### Branch Protection Rules
 
-The `main` branch is protected with the following rules to prevent supply
-chain attacks:
+The `main` branch has these rules:
 
-#### Required Settings
+- Changes go through a pull request. No approving review is required, because
+  the project has a single maintainer.
+- Commits must have verified signatures.
+- These checks must pass on a branch that is up to date with `main`:
+  - `Analyze (javascript)`: CodeQL security analysis
+  - `Lint Code Base`: code quality and style checks
+  - `CI Tests Complete`: build and test across Node.js versions
+- Code quality errors block merging.
 
-- **Require pull request reviews before merging**
-  - Required approving reviews: 1 (from CODEOWNERS)
-  - Dismiss stale pull request approvals when new commits are pushed: ✓
-  - Require review from Code Owners: ✓
+Force pushes to `main` and deleting `main` are blocked for everyone, including
+administrators.
 
-- **Require status checks to pass before merging**
-  - Require branches to be up to date before merging: ✓
-  - Required status checks:
-    - `Analyze (javascript)` - CodeQL security analysis
-    - `build (22.x)` - Build and test on Node.js 22.x (minimum supported
-      version)
-    - `Lint Code Base` - Code quality and style checks
-
-- **Require signed commits**
-  - All commits must be signed with GPG key: ✓
-  - This prevents commit impersonation and ensures authenticity
-
-- **Require linear history**
-  - Prevent merge commits: ✓
-  - Enforce squash or rebase merging for clean history
-
-- **Restrictions**
-  - Restrict who can push to matching branches: ✓
-  - Only repository administrators can push directly
-
-- **Rules applied to administrators**
-  - Include administrators: ✓
-  - Even admins must follow branch protection rules
-
-- **Allow force pushes**: ✗ (disabled)
-- **Allow deletions**: ✗ (disabled)
-
-#### Additional Protections
-
-- **Lock branch**: Consider enabling for release branches
-- **Do not allow bypassing the above settings**: ✓
+Administrators can bypass the other rules below, including by pushing directly
+to `main`.
 
 ### Repository Settings
 
-Additional security settings enabled:
-
-- **Vulnerability alerts**: ✓ Enabled (Dependabot alerts)
-- **Security updates**: ✓ Automated security PRs via Dependabot
-- **Secret scanning**: ✓ Enabled for detecting exposed credentials
-- **Push protection**: ✓ Prevents accidental secret commits
-- **Private vulnerability reporting**: ✓ Enabled via Security Advisories
+- **Dependabot:** alerts and security update pull requests
+- **Secret scanning:** with push protection
+- **Private vulnerability reporting:** via GitHub Security Advisories
+- **Immutable releases:** published release assets and tags cannot be changed
+- **Tag rules:** version tags cannot be moved or deleted, with no bypass
+- **Actions:** only selected actions, pinned to full commit SHAs
+- **Actions token:** read-only by default, and cannot approve pull requests
